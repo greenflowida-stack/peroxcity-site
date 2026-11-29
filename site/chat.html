@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Tell Oxi the job. Oxi builds the PeroXcity order. You approve it.">
+  <meta name="theme-color" content="#07141c">
+  <title>Oxi — PeroXcity</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/plain.css">
+</head>
+<body class="chat-page">
+  <a class="skip" href="#oxi-input">Skip to the message box</a>
+  <header class="bar">
+    <a class="brand" href="client.html">Pero<em>X</em>city</a>
+    <a class="phone" href="tel:18882536962">1-888-253-6962</a>
+  </header>
+  <main class="wrap">
+    <a class="back" href="client.html">Back</a>
+    <h1>Oxi</h1>
+    <p class="review" id="review" hidden><a class="btn btn-solid" href="buy.html">Review the order</a></p>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="composer" id="form">
+      <label class="sr" for="oxi-input">Message</label>
+      <input id="oxi-input" name="message" autocomplete="off" placeholder="A mossy roof, a greasy hood…">
+      <button type="submit">Send</button>
+    </form>
+  </main>
+  <script src="js/chat.js"></script>
+</body>
+</html>

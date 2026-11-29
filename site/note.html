@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Local client note and the other PeroXcity films.">
+  <meta name="theme-color" content="#07141c">
+  <title>Client note — PeroXcity</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/plain.css">
+  <style>
+    .holder { display: grid; gap: 12px; }
+    .holder-stage { position: relative; aspect-ratio: 16/9; background: #000; border-radius: 16px; overflow: hidden; }
+    .holder-stage video, .holder-note, .holder-note img { width: 100%; height: 100%; object-fit: contain; background: #000; }
+    .holder-note { position: absolute; inset: 0; margin: 0; }
+    .holder-note figcaption {
+      position: absolute; left: 8px; right: 8px; bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(6, 16, 24, 0.82); border-radius: 999px; padding: 6px;
+    }
+    .holder-note button { border: 0; border-radius: 999px; background: var(--cyan); color: var(--cyan-ink); font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; padding: 8px 12px; }
+    .holder-note span { margin-left: auto; margin-right: 6px; font-size: 12px; font-weight: 800; }
+    .holder-pick {
+      display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: center;
+      width: 100%; text-align: left; color: inherit; background: transparent;
+      border: 1px solid var(--line); border-radius: 14px; padding: 8px;
+    }
+    .holder-pick[aria-selected="true"] { border-color: var(--cyan); }
+    .holder-pick img { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; }
+    .holder-pick strong { display: block; }
+    .holder-pick small { display: block; color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+    .holder-list { display: grid; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="client.html">Pero<em>X</em>city</a>
+    <a class="phone" href="tel:18882536962">1-888-253-6962</a>
+  </header>
+  <main class="wrap">
+    <a class="back" href="client.html">Back</a>
+    <h1>Client note</h1>
+    <p class="lede" id="holder-detail">The 25 November note, then the other films. Nothing plays until you pick it.</p>
+    <div class="holder" id="holder">
+      <div class="holder-stage">
+        <video id="holder-video" controls playsinline preload="none" hidden></video>
+        <figure class="holder-note" id="holder-note">
+          <img id="note-img" src="media/note/slide-01.jpg" width="1600" height="900" alt="Title. Super Boosted cleaner is on, and the site now reports. Client note, 25 November 2026.">
+          <figcaption>
+            <button type="button" id="note-prev">Prev</button>
+            <button type="button" id="note-play" aria-pressed="false">Play</button>
+            <span id="note-count">1 / 10</span>
+            <button type="button" id="note-next">Next</button>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="holder-list" role="listbox" aria-label="Client note and films">
+        <button type="button" class="holder-pick" role="option" data-reel="note" aria-selected="true">
+          <img src="media/note/slide-01.jpg" alt="">
+          <span><strong>Client note</strong><small>10 slides · 25 Nov</small></span>
+        </button>
+        <button type="button" class="holder-pick" role="option" data-reel="street" aria-selected="false">
+          <img src="media/posters/street.jpg" alt="">
+          <span><strong>City street</strong><small>0:26</small></span>
+        </button>
+        <button type="button" class="holder-pick" role="option" data-reel="truck" aria-selected="false">
+          <img src="media/posters/truck.jpg" alt="">
+          <span><strong>Sprayer truck</strong><small>1:08</small></span>
+        </button>
+        <button type="button" class="holder-pick" role="option" data-reel="pour" aria-selected="false">
+          <img src="media/posters/pour.jpg" alt="">
+          <span><strong>Midpour measure</strong><small>3:07 · Spanish check</small></span>
+        </button>
+      </div>
+    </div>
+  </main>
+  <script src="js/note.js"></script>
+</body>
+</html>

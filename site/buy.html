@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Request a PeroXcity concentrate kit. Nothing is charged on this preview.">
+  <meta name="theme-color" content="#07141c">
+  <title>Buy the kit — PeroXcity</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/plain.css">
+</head>
+<body>
+  <a class="skip" href="#order-form">Skip to the form</a>
+  <header class="bar">
+    <a class="brand" href="client.html">Pero<em>X</em>city</a>
+    <a class="phone" href="tel:18882536962">1-888-253-6962</a>
+  </header>
+  <main class="wrap">
+    <a class="back" href="client.html">Back</a>
+    <h1>Your order</h1>
+    <p class="lede">The concentrate kit is $99, $89 each for two, and $79 each for three or more. One kit makes 5 gallons at 1:4.</p>
+    <div class="lines" id="lines"></div>
+    <p class="summary" id="summary"></p>
+    <form id="order-form">
+      <label for="cust-name">Name</label>
+      <input id="cust-name" name="name" autocomplete="name" required>
+      <label for="cust-phone">Phone</label>
+      <input id="cust-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required>
+      <label for="cust-zip">Ship-to ZIP</label>
+      <input id="cust-zip" name="zip" inputmode="numeric" autocomplete="postal-code" required>
+      <label for="cust-notes">Notes</label>
+      <textarea id="cust-notes" name="notes" rows="3"></textarea>
+      <p class="error" id="error" hidden></p>
+      <div class="actions">
+        <button type="submit" class="btn btn-solid" id="submit">Save the request</button>
+      </div>
+      <p class="fine">This saves a request on this computer. It does not charge a card.</p>
+    </form>
+  </main>
+  <script src="js/buy.js"></script>
+</body>
+</html>

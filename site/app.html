@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="PeroXcity mix app: batch chart, coverage, dwell timer, and surface guide. Kits go on the same local order as the site.">
+  <meta name="theme-color" content="#07141c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PeroXcity Mix">
+  <title>PeroXcity Mix</title>
+  <script>
+    if (localStorage.getItem("px-theme") === "sun" || location.search.indexOf("theme=sun") !== -1) {
+      document.documentElement.dataset.theme = "sun";
+    }
+  </script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip" href="#stage">Skip to the mix app</a>
+  <header class="top">
+    <div class="wrap top-bar">
+      <a class="brand" href="index.html">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="mark-ring" cx="32" cy="32" r="30"/>
+          <g class="mark-mol">
+            <circle cx="24" cy="24" r="10"/>
+            <circle cx="40" cy="24" r="10"/>
+          </g>
+          <circle class="mark-bubble" cx="32" cy="24" r="2.3"/>
+          <g class="mark-city">
+            <rect x="15" y="46" width="4.5" height="7"/>
+            <rect x="22" y="42" width="4.5" height="11"/>
+            <rect x="29" y="45" width="4.5" height="8"/>
+            <rect x="38" y="41" width="4.5" height="12"/>
+            <rect x="45" y="46" width="4.5" height="7"/>
+          </g>
+        </svg>
+        <span class="brand-type">
+          <span class="word">Pero<em>X</em>city</span>
+          <span class="brand-tag">Mix app</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Site">
+        <a href="buy.html">Buy</a>
+        <a href="guide.html">Guide</a>
+        <a href="app.html" aria-current="page">App</a>
+        <a href="chat.html">Oxi</a>
+      </nav>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-pressed="false">Sun mode</button>
+        <a class="phone" href="tel:18882536962">1-888-253-6962</a>
+        <a class="cart-btn" href="buy.html">
+          <span>Order</span>
+          <strong id="cart-pill">$0</strong>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="stage" class="app-stage"></main>
+  <div class="app-tabs no-print">
+    <nav aria-label="App">
+      <button type="button" data-act="go" data-screen="home">Home</button>
+      <button type="button" data-act="go" data-screen="chart">Chart</button>
+      <button type="button" data-act="go" data-screen="tools">Tools</button>
+      <button type="button" data-act="go" data-screen="ask">Ask</button>
+      <button type="button" data-act="go" data-screen="more">More</button>
+    </nav>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+  <pre id="selftest" hidden></pre>
+  <div class="toast" id="toast" hidden role="status"></div>
+  <script>
+    window.addEventListener("error", function (event) {
+      var node = document.getElementById("selftest");
+      if (!node) return;
+      node.hidden = false;
+      node.textContent = (node.textContent ? node.textContent + "\n" : "") + "ERROR " + (event.message || "script error");
+    });
+  </script>
+  <script src="js/mix-app.js"></script>
+</body>
+</html>

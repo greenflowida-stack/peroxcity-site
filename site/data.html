@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1A1D1E">
+  <title>Technical data — PeroXcity</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/look.css">
+</head>
+<body data-page="data">
+  <a class="skip" href="#content">Skip to content</a>
+  <div id="mount-nav"></div>
+  <main id="content">
+    <header class="page-hero">
+      <p class="eyebrow">Resources</p>
+      <h1>Technical data</h1>
+      <p>The sheet the desk uses. The calculator below uses the same ratios.</p>
+    </header>
+    <section class="block">
+      <div class="split">
+        <div>
+          <table class="sheet">
+            <tbody>
+              <tr><th>Product</th><td>Hydrogen peroxide cleaner</td></tr>
+              <tr><th>Concentrate kit</th><td>1 gal Part A at 35% + 32 oz Part B</td></tr>
+              <tr><th>1:4 light</th><td>4 gal water, 32 oz Part B, 5 gal finished</td></tr>
+              <tr><th>1:3 heavy</th><td>3 gal water, 32 oz Part B, 4 gal finished</td></tr>
+              <tr><th>1:2 super</th><td>2 gal water, 32 oz Part B, 3 gal finished</td></tr>
+              <tr><th>Ready-to-use</th><td>7%, already activated. Gallon or 5-gal pail.</td></tr>
+              <tr><th>Dwell</th><td>15 to 45 minutes. Rinse before dry.</td></tr>
+              <tr><th>Mix order</th><td>Part A, then water, then Part B</td></tr>
+              <tr><th>Keep off</th><td>Bare aluminum and galvanized metal</td></tr>
+              <tr><th>Shelf of a mix</th><td>Months, cool and out of the sun</td></tr>
+              <tr><th>Kit price</th><td>$99, $89 each for 2, $79 each for 3+</td></tr>
+              <tr><th>Ready-to-use price</th><td>$29 a gallon, $129 a 5-gal pail</td></tr>
+              <tr><th>Free UPS</th><td>$1,000 to the lower 48. Drums and totes are freight.</td></tr>
+            </tbody>
+          </table>
+          <p class="fine">The 35% jug and Part B are corrosives. Wear gloves and eye protection. The <a href="app.html">mix app</a> and the <a href="guide.html">safety page</a> use this same math.</p>
+        </div>
+        <form class="mixer" id="mixer">
+          <p class="eyebrow">Batch calculator</p>
+          <fieldset class="seg">
+            <legend class="skip">Strength</legend>
+            <label><input type="radio" name="ratio" value="1:4" checked> 1:4 light</label>
+            <label><input type="radio" name="ratio" value="1:3"> 1:3 heavy</label>
+            <label><input type="radio" name="ratio" value="1:2"> 1:2 super</label>
+          </fieldset>
+          <label class="field" for="gallons">Finished gallons</label>
+          <input id="gallons" name="gallons" type="number" min="0.5" max="500" step="0.5" value="5">
+          <div class="mix-out" id="mix-out" aria-live="polite"></div>
+          <button type="button" class="btn" id="add-kits">Add these kits</button>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="mount-foot"></div>
+  <script src="js/shell.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

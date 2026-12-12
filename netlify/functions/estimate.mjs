@@ -4,7 +4,7 @@ Surface types (index): 0 vinyl siding / house wall, 1 wood deck or fence, 2 conc
 Use reference objects for scale: entry door 3 x 6.7 ft, single garage door 8-9 x 7 ft, double garage door 16 x 7 ft, car ~15 ft long, window ~3 x 4 ft, person ~5.7 ft, brick 8 in, siding course 4-5 in, paver 6-12 in, shingle exposure 5 in.
 Estimate only the main cleanable surface visible. For a roof estimate the sloped area of the visible planes. For a wall subtract large windows and doors.
 Measure, do not guess: count reference objects across the width and height of the surface and multiply. Count only area visible in the frame. If no reliable reference object is visible, say so in notes, set confidence low, and make low and high wide.
-Reply with ONLY a JSON object, no prose: {"sqft":number,"low":number,"high":number,"surface":0-5,"scale":"reference you used","confidence":"low|medium|high","notes":"one short sentence for the contractor"}`;
+Reply with ONLY a JSON object, no prose: {"sqft":number,"low":number,"high":number,"surface":0-5,"scale":"reference you used, under 12 words","confidence":"low|medium|high","notes":"one short sentence for the contractor"}`;
 const MODEL = process.env.ESTIMATE_MODEL || 'claude-sonnet-5-5';
 export default async (req) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 });
@@ -18,7 +18,7 @@ export default async (req) => {
   const r = await fetch(base + '/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 400, messages: [{ role: 'user', content: [
+    body: JSON.stringify({ model: MODEL, max_tokens: 2000, messages: [{ role: 'user', content: [
       { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
       { type: 'text', text: PROMPT + '\nThe contractor says the surface is: ' + hint + '.' } ] }] }),
   });

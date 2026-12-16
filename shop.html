@@ -1120,6 +1120,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .shop-was{position:relative; display:inline-block; text-decoration:none; margin-right:8px;}
   .shop-was::after{content:""; position:absolute; left:-4px; right:-4px; top:50%; height:3px; margin-top:-1px; border-radius:2px; background:#E0202B; transform:rotate(-16deg);}
   .shop-safety{margin-top:24px; font-size:14px; max-width:860px;} .shop-safety a{color:var(--cyan); font-weight:700;}
+  .shop-sec:last-of-type{padding-bottom:72px;}
+  .merch-wrap{padding-bottom:96px;}
+  .merch{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); overflow:hidden; border-radius:12px; background:#0B2A45; border:1px solid #0B2A45; text-decoration:none;}
+  .merch img{display:block; width:100%; height:100%; object-fit:contain; background:#F6F7F7;}
+  .merch-copy{padding:36px; display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:14px;}
+  .merch-copy h2{font-size:clamp(32px,4vw,48px); line-height:1; color:#fff !important;}
+  .merch-copy p{color:#D5E3EE !important; font-size:16px;}
+  .merch-copy .btn-buy{width:auto; padding-left:28px; padding-right:28px;}
+  .merch:focus-visible{outline:3px solid var(--cyan); outline-offset:3px;}
+  @media(max-width:640px){ .merch{grid-template-columns:minmax(0,1fr);} .merch-copy{padding:26px 22px;} }
+  /* Netlify adds its badge to every page it serves; hidden here only */
+  #nl-badge-frame{display:none !important;}
   @media(max-width:980px){ .shop-sec .lineup-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
   @media(max-width:640px){ .shop-sec .lineup-grid{grid-template-columns:minmax(0,1fr);} .shop-hero{padding:36px 0 40px;} }
 </style>
@@ -1295,6 +1307,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
    </div>
   </section>
+  <div class="wrap merch-wrap">
+    <a class="merch" href="https://sealerlife.com/" target="_blank" rel="noopener">
+      <img src="/shop-merch.jpg" width="960" height="480" alt="Navy SealerLife T-shirt and blue SealerLife cap" loading="lazy">
+      <div class="merch-copy"><h2 class="display">Check out our merch!</h2><p>SealerLife hats, shirts, jackets, and gloves.</p><span class="btn-buy">Shop Merch</span></div>
+    </a>
+  </div>
 </div>
 </main>
 

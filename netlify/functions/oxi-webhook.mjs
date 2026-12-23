@@ -9,6 +9,33 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 const FORM = 'oxi-lead';
 const MAX_AGE_SECONDS = 300;          // AgentPhone: reject timestamps more than 5 minutes off
 const MAX_TRANSCRIPT = 20000;
+const SUMMARY_MODEL = process.env.LEAD_SUMMARY_MODEL || 'claude-haiku-5-5';
+const SUMMARY_PROMPT = 'You write the lead note for a sales desk from a phone call transcript between Oxi (an AI phone agent for PeroXcity cleaner) and a caller. ' +
+  'Use only facts stated in the transcript; leave out anything not said; never guess. ' +
+  'Reply with ONLY a JSON object: {"headline":"at most 12 words: who called and what they want","summary":"2 to 4 short plain sentences covering, when stated: caller name, pro or homeowner, company, surface and job size, product interest, ZIP or state, callback number, timeline, and the next step"}';
+
+// AgentPhone does not always send a summary. When it is missing, write one from the transcript with the site's
+// AI key. Any failure or slow reply returns null and the lead is filed with the caller's own words instead.
+async function summarize(transcript) {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key || !transcript) return null;
+  const base = (process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com').replace(/\/$/, '');
+  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 12000);
+  try {
+    const r = await fetch(base + '/v1/messages', {
+      method: 'POST', signal: stop.signal,
+      headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: SUMMARY_MODEL, max_tokens: 2000, system: SUMMARY_PROMPT, messages: [{ role: 'user', content: 'TRANSCRIPT\n' + transcript.slice(0, 12000) }] }),
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    const text = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
+    const m = text.match(/\{[\s\S]*\}/); if (!m) return null;
+    const j = JSON.parse(m[0]);
+    const headline = String(j.headline || '').replace(/\s+/g, ' ').trim().slice(0, 110), summary = String(j.summary || '').trim().slice(0, 900);
+    return headline && summary ? { headline, summary } : null;
+  } catch { return null; } finally { clearTimeout(timer); }
+}
 
 function signatureOk(secret, timestamp, rawBody, header) {
   const sent = String(header || '').replace(/^sha256=/, '').trim().toLowerCase();
@@ -33,7 +60,8 @@ function toLead(evt) {
     return {
       subject: test + 'Oxi call: ' + (caller || 'unknown number') + (d.summary ? ' — ' + String(d.summary).slice(0, 90) : ''),
       type: inbound ? 'Inbound call' : 'Outbound call', phone: caller || '', when: easternTime(d.endedAt || evt.timestamp),
-      duration: duration(d.durationSeconds), summary: d.summary || '(no summary)', sentiment: d.userSentiment || '',
+      duration: duration(d.durationSeconds), summary: d.summary || '', sentiment: d.userSentiment || '',
+      _caller: caller || 'unknown number', _test: test, _said: lines.filter(l => l.startsWith('Caller: ')).map(l => l.slice(8).trim()).filter(Boolean).join(' '),
       outcome: d.callSuccessful === true ? 'Call completed its goal' : d.callSuccessful === false ? 'Call did not complete its goal' : '',
       ended_by: d.disconnectionReason || '', transcript: lines.join('\n').slice(0, MAX_TRANSCRIPT), reference: d.callId || '',
     };
@@ -68,6 +96,14 @@ export default async (req) => {
   // Anything that is not a finished call or an inbound text is acknowledged and dropped. The empty reply also
   // means that if a live voice turn ever arrives here, it is ignored rather than answered.
   if (!lead) return new Response(null, { status: 204 });
+
+  if (evt.event === 'agent.call_ended' && !lead.summary) {
+    const ai = lead._said ? await summarize(lead.transcript) : null;   // nothing to summarize if the caller never spoke
+    if (ai) { lead.summary = ai.summary; lead.subject = lead._test + 'Oxi call: ' + lead._caller + ' — ' + ai.headline; }
+    else if (lead._said) { lead.summary = 'Caller said: ' + lead._said.slice(0, 600); lead.subject = lead._test + 'Oxi call: ' + lead._caller + ' — ' + lead._said.slice(0, 80); }
+    else lead.summary = '(caller did not speak)';
+  }
+  delete lead._caller; delete lead._test; delete lead._said;
 
   const body = new URLSearchParams({ 'form-name': FORM, ...lead, delivery: req.headers.get('x-webhook-id') || '' });
   const site = process.env.URL || new URL(req.url).origin;

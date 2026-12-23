@@ -29,7 +29,8 @@ export default async (req) => {
   const r = await fetch(base + '/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: MODEL, max_tokens: 400, system: SYSTEM, messages }),
+    // Room for the model's reasoning as well as the short answer; at 400 the reply was cut off mid-sentence.
+    body: JSON.stringify({ model: MODEL, max_tokens: 2000, system: SYSTEM, messages }),
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) return Response.json({ error: (d.error && d.error.message) || 'upstream error' }, { status: 502 });

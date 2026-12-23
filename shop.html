@@ -1130,6 +1130,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .merch-copy .btn-buy{width:auto; padding-left:28px; padding-right:28px;}
   .merch:focus-visible{outline:3px solid var(--cyan); outline-offset:3px;}
   @media(max-width:640px){ .merch{grid-template-columns:minmax(0,1fr);} .merch-copy{padding:26px 22px;} }
+  /* on-page cart buttons inside shop cards */
+  .shop-card .buy-slot{margin-top:12px; min-height:0;}
+  .shop-card .buy-slot .shopify-buy__product{display:block;}
+  .shop-card .buy-slot + .btn-buy{margin-top:8px;}
   /* Netlify adds its badge to every page it serves; hidden here only */
   #nl-badge-frame{display:none !important;}
   @media(max-width:980px){ .shop-sec .lineup-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
@@ -1202,7 +1206,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h1 class="display">Clean it, strip it, <span style="color:var(--cyan);">seal it.</span></h1>
     <p>PeroXcity cleaners plus the strippers, sealers, and tools that go with them. Pick a product to order it through our secure Shopify store.</p>
-    <div class="hero-actions"><a href="#products" class="btn-primary">See Products</a><a href="tel:18882536962" class="btn-ghost">Call 1-888-253-6962</a></div>
+    <div class="hero-actions"><a href="#products" class="btn-primary">See Products</a><a href="tel:+19412100395" class="btn-ghost">Call (941) 210-0395</a></div>
   </div>
 </section>
 <div class="lt">
@@ -1322,7 +1326,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div>
       <div class="foot-logo"><img class="foot-badge" src="/logo-sunrise-day.jpg" width="768" height="432" alt="PeroXcity: Cleaner. Safer. Stronger." loading="lazy"></div>
       <p class="desc">A two-part hydrogen peroxide concentrate &mdash; Part A at 35% plus Part B Accelerator &mdash; mixed on site for wood, masonry, roofs, kitchens, marine, and more.</p>
-      <p class="desc" style="margin-top:12px;">Questions? <a href="tel:18882536962" style="color:var(--cyan); text-decoration:none; font-weight:600;">1-888-253-6962</a></p>
+      <p class="desc" style="margin-top:12px;">Questions? <a href="tel:+19412100395" style="color:var(--cyan); text-decoration:none; font-weight:600;">(941) 210-0395</a></p>
     </div>
     <div>
       <h6>Product</h6>
@@ -1338,7 +1342,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <h6>Company</h6>
       <ul>
                 <li><a href="/#app">Mobile App</a></li>
-                <li><a href="tel:18882536962">Contact &middot; 1-888-253-6962</a></li>
+                <li><a href="tel:+19412100395">Contact &middot; (941) 210-0395</a></li>
       </ul>
     </div>
     <div>
@@ -1476,6 +1480,65 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(!p.variants.some(function(v){ return v.available; })) c.querySelector('.btn-buy').textContent = 'Sold Out: View Details';
     });
   }).catch(function(){});
+})();
+</script>
+<script>
+/* ===== ON-PAGE CART: the same Shopify Buy Button cart as the homepage, so one cart follows the visitor across the site.
+   Each card gets an Add to Cart button; "View Product" stays as a details link. Cards whose product is not on the
+   Buy Button sales channel (and the promo card, which needs its discount link) keep the plain link. ===== */
+window.PEROXCITY_SHOP = {
+  domain: "u28x17-sz.myshopify.com",
+  storefrontAccessToken: "9033797fe17aee26b9c27bd033627823",
+  byHandle: {
+    "peroxcity-concentrate-kit-1-gal-part-a-35-h-o-32-oz-part-b-accelerator": "8880527868041",
+    "peroxcity-ready-to-use-7-super-boosted-hydrogen-peroxide-cleaner": "8880527933577",
+    "greenox-renew-1-gallon": "7947601608841",
+    "greenox-renew-5-gallon": "7947605180553",
+    "great-white-stripper": "7947753619593",
+    "orca-plus": "7947675107465",
+    "dyesand": "7947564548233"
+  }
+};
+(function(){
+  var cfg = window.PEROXCITY_SHOP || {};
+  if(!cfg.domain || !cfg.storefrontAccessToken){ return; }
+  var sc = document.createElement('script');
+  sc.src = 'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
+  sc.async = true;
+  sc.onload = function(){
+    var client = ShopifyBuy.buildClient({ domain: cfg.domain, storefrontAccessToken: cfg.storefrontAccessToken });
+    ShopifyBuy.UI.onReady(client).then(function(ui){
+      window.PEROXCITY_UI = ui;
+      var dark = { "background-color": "#0D1530", "color": "#F3F6FF", "font-family": "IBM Plex Sans, sans-serif" };
+      var btn = { "background-color": "#2FC6FF", "color": "#04202E", "font-weight": "700", "text-transform": "uppercase", "letter-spacing": "0.05em", "border-radius": "3px", ":hover": { "background-color": "#5ad3ff" }, ":focus": { "background-color": "#5ad3ff" } };
+      var cartOpts = {
+        styles: { cart: dark, header: { "color": "#F3F6FF" }, title: { "color": "#F3F6FF", "font-family": "Big Shoulders Display, sans-serif", "font-weight": "800", "text-transform": "uppercase" }, footer: dark, subtotalText: { "color": "#8D9AC4" }, subtotal: { "color": "#F3F6FF" }, notice: { "color": "#8D9AC4" }, currency: { "color": "#F3F6FF" }, close: { "color": "#F3F6FF", ":hover": { "color": "#2FC6FF" } }, empty: { "color": "#8D9AC4" }, noteDescription: { "color": "#8D9AC4" }, button: btn },
+        text: { title: "Your Cart", total: "Subtotal", empty: "Your cart is empty.", notice: "Shipping and taxes are calculated at checkout.", button: "Checkout" },
+        popup: false,
+        events: { openCheckout: function(c){ try{ var sp = c && c.model && (c.model.subtotalPrice || (c.model.cost && c.model.cost.subtotalAmount)), amt = sp && typeof sp === 'object' ? parseFloat(sp.amount) : parseFloat(sp); if(window.pxTrack){ pxTrack('begin_checkout', { checkout_source: 'cart', ecommerce: { currency: (sp && sp.currencyCode) || 'USD', value: isNaN(amt) ? undefined : amt } }); } }catch(e){} } }
+      };
+      var toggleOpts = { styles: { toggle: { "background-color": "#2FC6FF", ":hover": { "background-color": "#5ad3ff" }, ":focus": { "background-color": "#5ad3ff" } }, count: { "color": "#04202E", "font-weight": "700", ":hover": { "color": "#04202E" } }, iconPath: { "fill": "#04202E" } } };
+      var lineItemOpts = { styles: { title: { "color": "#F3F6FF" }, variantTitle: { "color": "#8D9AC4" }, price: { "color": "#F3F6FF" }, fullPrice: { "color": "#F3F6FF" }, discount: { "color": "#4ADE80" }, discountIcon: { "fill": "#4ADE80" }, quantity: { "color": "#F3F6FF" }, quantityIncrement: { "color": "#F3F6FF", "border-color": "#2a3558" }, quantityDecrement: { "color": "#F3F6FF", "border-color": "#2a3558" }, quantityInput: { "color": "#F3F6FF", "background-color": "#060A1C", "border-color": "#2a3558" } } };
+      document.querySelectorAll('.shop-card[data-handle]:not([data-off])').forEach(function(card){
+        var handle = card.getAttribute('data-handle'), id = cfg.byHandle[handle];
+        var link = card.querySelector('.shop-buy .btn-buy');
+        if(!id || !link){ return; }
+        var slot = document.createElement('div'); slot.className = 'buy-slot';
+        link.parentNode.insertBefore(slot, link);
+        var made = ui.createComponent('product', {
+          id: id, node: slot, moneyFormat: '${{amount}}',
+          options: {
+            product: { iframe: false, contents: { img: false, title: false, price: false, options: true, quantity: false, button: true }, text: { button: "Add to Cart" },
+              events: { addVariantToCart: function(c){ try{ var v = (c && c.selectedVariant) || {}, pr = v.price, amt = pr && typeof pr === 'object' ? parseFloat(pr.amount) : parseFloat(pr); if(window.pxTrack){ pxTrack('add_to_cart', { product_key: handle, ecommerce: { currency: (pr && pr.currencyCode) || 'USD', value: isNaN(amt) ? undefined : amt, items: [{ item_id: id, item_name: (c && c.model && c.model.title) || '', item_variant: v.title || '', price: isNaN(amt) ? undefined : amt, quantity: 1 }] } }); } }catch(e){} },
+                afterRender: function(c){ if(c && c.model && c.model.availableForSale !== false){ link.classList.add('ghost'); link.textContent = 'View Details'; } } } },
+            cart: cartOpts, toggle: toggleOpts, lineItem: lineItemOpts
+          }
+        });
+        if(made && made.catch){ made.catch(function(){ if(slot.parentNode){ slot.parentNode.removeChild(slot); } }); }
+      });
+    });
+  };
+  document.head.appendChild(sc);
 })();
 </script>
 </body>

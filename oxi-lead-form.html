@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Oxi lead intake</title>
+</head>
+<body>
+<!-- Not a page for visitors. Netlify reads this form at deploy time so that /api/oxi-webhook
+     can file phone and text leads from Oxi (AgentPhone) as "oxi-lead" form submissions.
+     Field names must match the function. -->
+<form name="oxi-lead" method="POST" data-netlify="true" hidden>
+  <input type="hidden" name="subject" data-remove-prefix value="Oxi lead">
+  <input name="type">
+  <input name="phone" type="tel">
+  <input name="when">
+  <input name="duration">
+  <textarea name="summary"></textarea>
+  <input name="sentiment">
+  <input name="outcome">
+  <input name="ended_by">
+  <textarea name="transcript"></textarea>
+  <input name="reference">
+  <input name="delivery">
+</form>
+</body>
+</html>

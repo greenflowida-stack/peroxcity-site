@@ -10,16 +10,21 @@ const FORM = 'oxi-lead';
 const MAX_AGE_SECONDS = 300;          // AgentPhone: reject timestamps more than 5 minutes off
 const MAX_TRANSCRIPT = 20000;
 const SUMMARY_MODEL = process.env.LEAD_SUMMARY_MODEL || 'claude-haiku-5-5';
-const SUMMARY_PROMPT = 'You write the lead note for a sales desk from a phone call transcript between Oxi (an AI phone agent for PeroXcity cleaner) and a caller. ' +
-  'Use only facts stated in the transcript; leave out anything not said; never guess. ' +
-  'Rate the lead: "high" = a verifiable sales inquiry: the caller says what they want to clean or buy AND gives something to follow up with (a name, company, callback number, email, or ZIP/state). ' +
-  '"medium" = some real information but not enough to act on confidently, or a non-sales matter (order problem, vendor, question only). ' +
-  '"low" = hang-up, silence, wrong number, or nothing usable. ' +
-  'Reply with ONLY a JSON object: {"priority":"high|medium|low","headline":"at most 12 words: who called and what they want","summary":"2 to 4 short plain sentences covering, when stated: caller name, pro or homeowner, company, surface and job size, product interest, ZIP or state, callback number, timeline","next_step":"one short instruction for the sales rep, naming the person and the number to use when stated; empty string if there is nothing to do"}';
-const PRIORITY_TAG = { high: '[HIGH] ', medium: '[MEDIUM] ', low: '[LOW] ' };
+// The lead is described in the CRM's own terms (Streak "Prospect Pipeline" fields, see CRM-FIELDS.md):
+// Stage, Priority A/B/C, Account Type, City/State, Lead Source, Estimated Value, Notes.
+const SUMMARY_PROMPT = 'You write the CRM entry for a sales desk from a phone call transcript between Oxi (an AI phone agent for PeroXcity cleaner) and a caller. ' +
+  'Use only facts stated in the transcript; leave a field as an empty string when it was not said; never guess. ' +
+  'priority: "A" = a verifiable sales inquiry: the caller says what they want to clean or buy AND gives something to follow up with (a name, company, callback number, email, or ZIP/state). ' +
+  '"B" = some real information but not enough to act on confidently, or a non-sales matter (order problem, vendor, question only). "C" = wrong number or nothing usable. ' +
+  'stage: for priority A use "Contractor Qualified" if they are a pro, contractor or business, "Homeowner Qualified" if they are a homeowner or DIY, and "Prospect" if they did not say which. For B and C use "Lead". ' +
+  'account_type: "Contractor", "Distributor", "Dealer" or "Hybrid" only if the caller said so; empty for homeowners and when unknown. ' +
+  'estimated_value: a dollar figure only when the caller named a product and a quantity, using these prices: concentrate kit $99 for one, $178 for two, $79 each for three or more; ready-to-use gallon $29; ready-to-use 5-gallon pail $129. Otherwise empty. ' +
+  'Reply with ONLY a JSON object: {"priority":"A|B|C","stage":"...","name":"caller name and company when stated","account_type":"...","city_state":"city, state or ZIP when stated","estimated_value":"...","headline":"at most 12 words: who called and what they want","notes":"2 to 4 short plain sentences covering, when stated: pro or homeowner, surface and job size, product interest, callback number, timeline","next_step":"one short instruction for the sales rep, naming the person and the number to use when stated; empty string if there is nothing to do"}';
+const STAGES = ['Lead', 'Prospect', 'Contractor Qualified', 'Homeowner Qualified'];
+const ACCOUNT_TYPES = ['Contractor', 'Distributor', 'Dealer', 'Hybrid'];
 const MIN_CALLER_WORDS = 4;           // fewer than this is treated as a hang-up, with no AI call
 
-// Reads the transcript with the site's AI key and returns priority, headline, summary and next step.
+// Reads the transcript with the site's AI key and returns the CRM fields, a headline and a next step.
 // Any failure or slow reply returns null and the lead is filed with the caller's own words instead.
 async function summarize(transcript) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -37,9 +42,14 @@ async function summarize(transcript) {
     const text = (d.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
     const m = text.match(/\{[\s\S]*\}/); if (!m) return null;
     const j = JSON.parse(m[0]);
-    const headline = String(j.headline || '').replace(/\s+/g, ' ').trim().slice(0, 110), summary = String(j.summary || '').trim().slice(0, 900);
-    const priority = ['high', 'medium', 'low'].includes(String(j.priority).toLowerCase()) ? String(j.priority).toLowerCase() : 'medium';
-    return headline && summary ? { headline, summary, priority, next_step: String(j.next_step || '').replace(/\s+/g, ' ').trim().slice(0, 240) } : null;
+    const clean = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n);
+    const pick = (v, list) => list.find(x => x.toLowerCase() === clean(v, 40).toLowerCase()) || '';
+    const headline = clean(j.headline, 110), notes = String(j.notes || '').trim().slice(0, 900);
+    if (!headline || !notes) return null;
+    const priority = pick(j.priority, ['A', 'B', 'C']) || 'B';
+    return { headline, notes, priority, stage: pick(j.stage, STAGES) || (priority === 'A' ? 'Prospect' : 'Lead'),
+      name: clean(j.name, 120), account_type: pick(j.account_type, ACCOUNT_TYPES), city_state: clean(j.city_state, 80),
+      estimated_value: clean(j.estimated_value, 20), next_step: clean(j.next_step, 240) };
   } catch { return null; } finally { clearTimeout(timer); }
 }
 
@@ -65,8 +75,9 @@ function toLead(evt) {
     const lines = Array.isArray(d.transcript) ? d.transcript.map(t => (t.role === 'agent' ? 'Oxi: ' : 'Caller: ') + String(t.content || '')) : [];
     return {
       subject: test + 'Oxi call: ' + (caller || 'unknown number') + (d.summary ? ' — ' + String(d.summary).slice(0, 90) : ''),
-      priority: '', next_step: '', type: inbound ? 'Inbound call' : 'Outbound call', phone: caller || '', when: easternTime(d.endedAt || evt.timestamp),
-      duration: duration(d.durationSeconds), summary: d.summary || '', sentiment: d.userSentiment || '',
+      stage: '', priority: '', name: '', account_type: '', city_state: '', estimated_value: '', next_step: '', lead_source: 'Oxi phone call',
+      type: inbound ? 'Inbound call' : 'Outbound call', phone: caller || '', when: easternTime(d.endedAt || evt.timestamp),
+      duration: duration(d.durationSeconds), notes: d.summary || '', sentiment: d.userSentiment || '',
       _caller: caller || 'unknown number', _test: test, _said: lines.filter(l => l.startsWith('Caller: ')).map(l => l.slice(8).trim()).filter(Boolean).join(' '),
       outcome: d.callSuccessful === true ? 'Call completed its goal' : d.callSuccessful === false ? 'Call did not complete its goal' : '',
       ended_by: d.disconnectionReason || '', transcript: lines.join('\n').slice(0, MAX_TRANSCRIPT), reference: d.callId || '',
@@ -76,9 +87,9 @@ function toLead(evt) {
     const media = [].concat(d.mediaUrls || [], d.mediaUrl || []).filter(Boolean);
     const history = Array.isArray(evt.recentHistory) ? evt.recentHistory.map(h => (h.direction === 'inbound' ? 'Them: ' : 'Oxi: ') + String(h.content || '')) : [];
     return {
-      subject: test + PRIORITY_TAG.medium + 'Oxi text: ' + (d.from || 'unknown number') + ' — ' + String(d.message || '(no text)').slice(0, 90),
-      priority: 'Medium', next_step: 'Reply to this text or call ' + (d.from || 'the sender') + '.', type: 'Text (' + (evt.channel || 'sms') + ')', phone: d.from || '', when: easternTime(d.receivedAt || evt.timestamp),
-      duration: '', summary: String(d.message || '') + (media.length ? '\n\nAttachments:\n' + media.join('\n') : ''), sentiment: '', outcome: '', ended_by: '',
+      subject: test + '[B · Lead] Oxi text: ' + (d.from || 'unknown number') + ' — ' + String(d.message || '(no text)').slice(0, 90),
+      stage: 'Lead', priority: 'B', next_step: 'Reply to this text or call ' + (d.from || 'the sender') + '.', lead_source: 'Oxi text message', type: 'Text (' + (evt.channel || 'sms') + ')', phone: d.from || '', when: easternTime(d.receivedAt || evt.timestamp),
+      duration: '', notes: String(d.message || '') + (media.length ? '\n\nAttachments:\n' + media.join('\n') : ''), sentiment: '', outcome: '', ended_by: '',
       transcript: history.join('\n').slice(0, MAX_TRANSCRIPT), reference: d.conversationId || d.messageId || '',
     };
   }
@@ -104,19 +115,24 @@ export default async (req) => {
   if (!lead) return new Response(null, { status: 204 });
 
   if (evt.event === 'agent.call_ended') {
-    // Priority: hang-ups low, some information medium, verifiable sales inquiries high.
+    // Hang-ups: Priority C, Stage Lead, no AI call. Everything else is read by the AI and placed in the CRM's terms.
     const words = lead._said ? lead._said.split(/\s+/).filter(Boolean).length : 0;
-    let priority, headline;
+    let headline;
     if (words < MIN_CALLER_WORDS) {
-      priority = 'low'; headline = 'Hung up after the greeting';
-      lead.summary = words ? 'Caller hung up after the greeting. All they said: "' + lead._said + '"' : 'Caller hung up after the greeting without speaking.';
+      lead.priority = 'C'; lead.stage = 'Lead'; headline = 'Hung up after the greeting';
+      lead.notes = words ? 'Caller hung up after the greeting. All they said: "' + lead._said + '"' : 'Caller hung up after the greeting without speaking.';
     } else {
       const ai = await summarize(lead.transcript);
-      if (ai) { priority = ai.priority; headline = ai.headline; lead.summary = lead.summary || ai.summary; lead.next_step = ai.next_step; }
-      else { priority = 'medium'; headline = (lead.summary || lead._said).slice(0, 80); lead.summary = lead.summary || 'Caller said: ' + lead._said.slice(0, 600); lead.next_step = 'Read the transcript and call ' + lead._caller + ' back if it is a sales inquiry.'; }
+      if (ai) {
+        headline = ai.headline; lead.notes = lead.notes || ai.notes;
+        for (const k of ['priority', 'stage', 'name', 'account_type', 'city_state', 'estimated_value', 'next_step']) lead[k] = ai[k];
+      } else {
+        lead.priority = 'B'; lead.stage = 'Lead'; headline = (lead.notes || lead._said).slice(0, 80);
+        lead.notes = lead.notes || 'Caller said: ' + lead._said.slice(0, 600);
+        lead.next_step = 'Read the transcript and call ' + lead._caller + ' back if it is a sales inquiry.';
+      }
     }
-    lead.priority = priority[0].toUpperCase() + priority.slice(1);
-    lead.subject = lead._test + PRIORITY_TAG[priority] + 'Oxi call: ' + lead._caller + ' — ' + headline;
+    lead.subject = lead._test + '[' + lead.priority + ' · ' + lead.stage + '] Oxi call: ' + lead._caller + ' — ' + headline;
   }
   delete lead._caller; delete lead._test; delete lead._said;
 

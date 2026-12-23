@@ -11,13 +11,21 @@
      Field names must match the function. -->
 <form name="oxi-lead" method="POST" data-netlify="true" hidden>
   <input type="hidden" name="subject" data-remove-prefix value="Oxi lead">
+  <!-- CRM fields first, in the Prospect Pipeline's own terms -->
+  <input name="stage">
   <input name="priority">
+  <input name="name">
+  <input name="account_type">
+  <input name="city_state">
+  <input name="lead_source">
+  <input name="estimated_value">
   <textarea name="next_step"></textarea>
+  <textarea name="notes"></textarea>
+  <!-- call details -->
   <input name="type">
   <input name="phone" type="tel">
   <input name="when">
   <input name="duration">
-  <textarea name="summary"></textarea>
   <input name="sentiment">
   <input name="outcome">
   <input name="ended_by">

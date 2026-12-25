@@ -330,6 +330,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   @media(max-width:860px){ .bg-quotes{display:none;} }
   @media(prefers-reduced-motion:reduce){ .bg-quote{animation:none; opacity:0.12;} }
 
+  /* ===== HOLIDAY OFFER STRIP: $24.99 kit, ends January 3, 2027. Remove this block and the "holiday offer strip" link in the body when it is over. ===== */
+  .offer-strip{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px 22px; position:relative; z-index:5; padding:12px 20px; background:#B3121D; color:#fff; text-align:center; text-decoration:none; font-family:'IBM Plex Sans',sans-serif; line-height:1.4;}
+  .offer-strip b{display:block; font-size:19px; font-weight:700;}
+  .offer-strip small{display:block; font-size:14px; font-weight:500;}
+  .offer-strip .offer-go{background:#fff; color:#8E0C15; font-size:16px; font-weight:700; padding:10px 18px; border-radius:8px; white-space:nowrap;}
+  .offer-strip:hover .offer-go, .offer-strip:focus-visible .offer-go{background:#FFE9A8;}
+  html.outdoor .offer-strip{background:#fff; color:#000; border-bottom:2px solid #000;}
+  html.outdoor .offer-strip .offer-go{background:#000; color:#fff;}
+
   /* ===== NAV ===== */
   header{
     position:sticky; top:0; z-index:50;
@@ -1132,6 +1141,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </symbol>
   </defs>
 </svg>
+
+<!-- holiday offer strip: $24.99 kit, ends January 3, 2027 -->
+<a class="offer-strip" href="https://superiorqualitycoatings.myshopify.com/discount/PEROX24WOW?redirect=/products/peroxcity-concentrate-kit-1-gal-part-a-35-h-o-32-oz-part-b-accelerator-copy">
+  <span><b>Holiday offer: one Concentrate Kit for $24.99 (regularly $99)</b><small>One kit per customer, through January 3. The discount applies in your cart, or enter code PEROX24WOW at checkout. Tax and shipping extra.</small></span>
+  <span class="offer-go">Get the $24.99 kit</span>
+</a>
+<!-- /holiday offer strip -->
 
 <header>
   <div class="hdr-surface" aria-hidden="true"><div class="sf sf-deck"></div><div class="sf sf-trex"></div><div class="sf sf-siding"></div><div class="sf sf-concrete"></div><div class="sf sf-pavers"></div><div class="sf sf-roof"></div><div class="sf sf-barrel"></div><div class="sf sf-kitchen"></div><div class="hdr-drops"></div><div class="hdr-bubbles"></div></div>
